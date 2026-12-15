@@ -6,7 +6,7 @@ Même principe que la lecture de notes de la [Boîte à outils guitare](https://
 
 ## Instruments
 
-Flûte, hautbois, clarinette en Si♭, saxophones soprano, alto, ténor et baryton, basson, cor en Fa, trompette en Si♭, trombone, violon, violoncelle, contrebasse, xylophone et glockenspiel (avec roulements et baguettes D/G). Trois tessitures pour chacun : débutant, moyen, toute la tessiture.
+Flûte, hautbois, clarinette en Si♭, saxophones soprano, alto, ténor et baryton, basson, cor en Fa, trompette en Si♭, trombone, violon, violoncelle, contrebasse, xylophone et glockenspiel (avec roulements et baguettes D/G), et la **batterie** : portée de percussion à deux voix (mains en haut, pieds en bas), caisse claire seule, caisse claire et grosse caisse, rythmes complets (rock, funk, disco, reggae, shuffle, jazz) et breaks. Trois tessitures pour chacun : débutant, moyen, toute la tessiture.
 
 ## Réglages
 
@@ -28,6 +28,10 @@ L'appli fait entendre le son réel et peut donner la première note pendant le d
 - Aucune donnée collectée, pas de compte, pas de publicité.
 - Notation française : notes en Do, Ré, Mi… ; tonalités en lettres.
 
+## Partager un exercice
+
+Le bouton **Partager cet exercice** fabrique un lien et un QR code : l'élève qui l'ouvre retrouve le même instrument, les mêmes réglages, le même tempo et exactement la même partition.
+
 ## Répertoire
 
 - **Pour ton instrument** : Suites pour violoncelle n° 1 (prélude, menuet) et n° 3 (bourrée) de Bach (violoncelle, contrebasse, basson, trombone), Le Printemps de Vivaldi (violon, flûte, hautbois), Caprice n° 24 de Paganini (violon), Partita pour flûte seule de Bach (flûte, hautbois, saxophones), Concerto pour cor n° 4 de Mozart (cor), Méthode Arban (trompette, cor, trombone), Concertino de Weber (clarinette), Marche des soldats de bois de Tchaïkovski (xylophone, glockenspiel)
@@ -41,7 +45,7 @@ L'appli fait entendre le son réel et peut donner la première note pendant le d
 
 ## Crédits
 
-- Sons des instruments : [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) de Versilian Studios (domaine public, CC0) ; saxophones : banque FluidR3 ([midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), CC BY 3.0). Fichiers raccourcis, normalisés et convertis en mono.
+- Sons des instruments : [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) de Versilian Studios (domaine public, CC0) ; batterie : [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) de Versilian Studios (CC0) ; QR codes : qrcode-generator de Kazuhiko Arase (MIT, dossier `lib`) ; saxophones : banque FluidR3 ([midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), CC BY 3.0). Fichiers raccourcis, normalisés et convertis en mono.
 
 Glyphes musicaux : tracés de la police GNU FreeFont (FreeSerif), utilisés selon son exception de police. Tout le reste du projet : © 2026 Mickael Le Van, tous droits réservés (voir `LICENSE`).
 
