@@ -6,7 +6,7 @@ Même principe que la lecture de notes de la [Boîte à outils guitare](https://
 
 ## Instruments
 
-Flûte, hautbois, clarinette en Si♭, saxophones soprano, alto, ténor et baryton, basson, cor en Fa, trompette en Si♭, trombone, violon, violoncelle, contrebasse, xylophone et glockenspiel (avec roulements et baguettes D/G), et la **batterie** : portée de percussion à deux voix (mains en haut, pieds en bas), caisse claire seule, caisse claire et grosse caisse, rythmes complets (rock, funk, disco, reggae, shuffle, jazz) et breaks. Trois tessitures pour chacun : débutant, moyen, toute la tessiture.
+Flûte, hautbois, clarinette en Si♭, saxophones soprano, alto, ténor et baryton, basson, cor en Fa, trompette en Si♭, trombone, violon, violoncelle, contrebasse, xylophone et glockenspiel (avec roulements et baguettes D/G), et la **batterie** : portée de percussion à deux voix (mains en haut, pieds en bas), 16 niveaux progressifs (ou réglages personnalisés) : caisse claire seule avec accents, baguettes D/G, flas, ras de 3, 4, 5, 7 et 9, phrasés (coups doubles, moulins), puis caisse claire et grosse caisse, rythmes complets (rock, funk, disco, reggae, shuffle, jazz) et breaks. Trois tessitures pour chacun : débutant, moyen, toute la tessiture.
 
 ## Réglages
 
@@ -45,7 +45,7 @@ Le bouton **Partager cet exercice** fabrique un lien et un QR code : l'élève q
 
 ## Crédits
 
-- Sons des instruments : [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) de Versilian Studios (domaine public, CC0) ; batterie : [Virtuosity Drums](https://github.com/sfzinstruments/virtuosity_drums) de Versilian Studios (CC0) ; QR codes : qrcode-generator de Kazuhiko Arase (MIT, dossier `lib`) ; saxophones : banque FluidR3 ([midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), CC BY 3.0). Fichiers raccourcis, normalisés et convertis en mono.
+- Sons des instruments : [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) de Versilian Studios (domaine public, CC0) ; batterie : kit rock tiré de [SM Drums](https://github.com/sfzinstruments/SMDrums) (domaine public) ; QR codes : qrcode-generator de Kazuhiko Arase (MIT, dossier `lib`) ; saxophones : banque FluidR3 ([midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), CC BY 3.0). Fichiers raccourcis, normalisés et convertis en mono.
 
 Glyphes musicaux : tracés de la police GNU FreeFont (FreeSerif), utilisés selon son exception de police. Tout le reste du projet : © 2026 Mickael Le Van, tous droits réservés (voir `LICENSE`).
 

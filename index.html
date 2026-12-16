@@ -158,7 +158,7 @@ label.chk input{width:18px;height:18px;accent-color:var(--accent)}
     <div class="meta" id="gInfo" style="margin-top:6px"></div>
   </div>
 </main>
-<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Déchiffrage – tous instruments · Mickael Le Van · <span id="appver">version 7</span><br><span style="font-size:12px">Glyphes musicaux : police GNU FreeFont (FreeSerif). Sons : <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2 Community Edition</a> (CC0) ; saxophones : FluidR3 GM (CC BY 3.0) ; batterie : <a href="https://github.com/sfzinstruments/virtuosity_drums" target="_blank" rel="noopener">Virtuosity Drums</a> (CC0). QR codes : qrcode-generator de Kazuhiko Arase (MIT).</span></footer>
+<footer class="meta" style="max-width:1100px;margin:0 auto;padding:0 20px 30px;text-align:center">Déchiffrage – tous instruments · Mickael Le Van · <span id="appver">version 8</span><br><span style="font-size:12px">Glyphes musicaux : police GNU FreeFont (FreeSerif). Sons : <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2 Community Edition</a> (CC0) ; saxophones : FluidR3 GM (CC BY 3.0) ; batterie : <a href="https://github.com/sfzinstruments/SMDrums" target="_blank" rel="noopener">SM Drums</a> (domaine public). QR codes : qrcode-generator de Kazuhiko Arase (MIT).</span></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -317,7 +317,7 @@ function startGame(g){
   let i=0,item=g.items(0),left=item.d12,k=0,step=0;
   RUN.next=ac.currentTime+.15;
   const sched=()=>{
-    while(RUN.on&&RUN.next<ac.currentTime+.12){
+    while(RUN.on&&RUN.next<ac.currentTime+(INS.fam==='drums'?.45:.12)){
       const t0=RUN.next,dur=60/BPMV/CLICK,inBar=step%bar;
       const t=t0+(swing&&step%12===6?dur*2:0); // swing : la croche du « et » tombe aux 2/3 du temps
       if(inBar%CLICK===0){const c=inBar/CLICK;click(t0,c===0);at(t0,()=>setBeats(nb,c));}
@@ -812,17 +812,23 @@ const isRep=()=>val('gSrc')==='rep';
 // morceaux pour tous, et morceaux propres à l'instrument choisi (en tête de liste)
 const forIns=P=>!P.ins||P.ins.includes(INS.id);
 function repList(){const [lo,hi]=curRange();return REP.filter(P=>forIns(P)&&pieceFits(PARSED[P.id],lo,hi)).sort((a,b)=>(a.ins?0:1)-(b.ins?0:1)||a.niv-b.niv);}
-function curMeterId(){if(isRep()){const P=REP.find(x=>x.id===val('gPiece'));return P?P.met:'44';}return val('gMet')||'44';}
+function curMeterId(){if(INS.fam==='drums'&&DRCUR)return DRCUR.met;if(isRep()){const P=REP.find(x=>x.id===val('gPiece'));return P?P.met:'44';}return val('gMet')||'44';}
 function renderOpts(){
-  if(INS.fam==='drums'){const dm=store.get('g-gDrMode','cc'),groove=dm==='groove'||dm==='fill';
-    let h=opt('gDrMode','Éléments',DR_MODES,'cc')+(groove?opt('gStyle','Style',DR_STYLES,'rock'):'')+opt('gMet','Mesure',[['44','4/4'],['34','3/4'],['24','2/4'],['68','6/8']],'44')
+  if(INS.fam==='drums'){const lv=store.get('g-gDrLvl','1'),perso=lv==='perso',dm=store.get('g-gDrMode','cc'),groove=dm==='groove'||dm==='fill';
+    const lvSel=opt('gDrLvl','Niveau',DR_LEVELS.map((L,i)=>[String(i+1),'Niveau '+(i+1)]).concat([['perso','Personnalisé']]),'1');
+    const battue=`<span id="battueBox">${opt('gBat','Métronome en 6/8',[['18','2 temps (à la noire pointée)'],['6','6 croches (à la croche)']],'18')}</span>`;
+    if(!perso){const L=DR_LEVELS[(+lv||1)-1]||DR_LEVELS[0];$('gOpts').innerHTML=lvSel+`<p class="meta" style="align-self:end;margin:0 0 8px">${esc(L.t)}</p>`+battue;
+      $('gOpts').querySelectorAll('select').forEach(x=>x.addEventListener('change',()=>{store.set('g-'+x.id,x.value);if(RUN.on)stopGame();if(x.id==='gDrLvl'){renderOpts();return;}refresh();}));
+      refresh();return;}
+    let h=lvSel+opt('gDrMode','Éléments',DR_MODES,'cc')+(groove?opt('gStyle','Style',DR_STYLES,'rock'):'')+opt('gMet','Mesure',[['44','4/4'],['34','3/4'],['24','2/4'],['68','6/8']],'44')
       +opt('gNiv',groove?'Subdivision (valeur la plus courte)':'Valeurs rythmiques',groove?[[3,'Noires'],[4,'Croches'],[6,'Triolets (pour le 4/4 swing)'],[7,'Doubles croches']]:LRYTO,groove?4:3)
       +(groove?'':opt('gAtt','Attaques par mesure',[['var','Sans limite']].concat([1,2,3,4,5,6,7,8].map(n=>[n,(n>1?n+' au plus':'1 seule')])),'var'))
       +opt('gDrAcc','Accents',[['none','Aucun'],['acc','Quelques accents (>)']],'none')
       +(groove?'':opt('gStick','Baguettes',[['show','Affichées (D droite, G gauche)'],['hide','Cachées']],'hide'))
+      +(dm==='cc'?opt('gRud','Flas et ras',DR_RUD,'none')+opt('gPhrD','Phrasés',DR_PHR,'alt'):'')
       +`<span id="battueBox">${opt('gBat','Métronome en 6/8',[['18','2 temps (à la noire pointée)'],['6','6 croches (à la croche)']],'18')}</span>`;
     $('gOpts').innerHTML=h;
-    $('gOpts').querySelectorAll('select').forEach(x=>x.addEventListener('change',()=>{store.set('g-'+x.id,x.value);if(RUN.on)stopGame();if(['gDrMode','gMet'].includes(x.id)){renderOpts();return;}refresh();}));
+    $('gOpts').querySelectorAll('select').forEach(x=>x.addEventListener('change',()=>{store.set('g-'+x.id,x.value);if(RUN.on)stopGame();if(['gDrMode','gMet','gDrLvl'].includes(x.id)){renderOpts();return;}refresh();}));
     refresh();return;}
   const rep=store.get('g-gSrc','gen')==='rep',fam=INS.fam,list=repList();
   const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
@@ -892,6 +898,33 @@ const DR={
  hho:{p:39,v:'h',x:true,open:true,snd:'charley-ouvert',n:'Charley ouvert (o)'},
  crash:{p:40,v:'h',x:true,snd:'crash',n:'Crash'}};
 const DR_MODES=[['cc','Caisse claire seule (lecture rythmique)'],['ccgc','Caisse claire et grosse caisse'],['groove','Rythmes complets (charley, caisse claire, grosse caisse)'],['fill','Rythmes et breaks (toms, crash)']];
+// Niveaux de batterie : chaque niveau fixe tous les réglages ; « Personnalisé » rend la main
+const DR_LEVELS=[
+ {t:'Caisse claire : noires, blanches et soupirs, en 4/4.',mode:'cc',niv:3,met:'44'},
+ {t:'Caisse claire : croches et demi-soupirs, baguettes D/G affichées.',mode:'cc',niv:4,met:'44',stick:true},
+ {t:'Caisse claire : croches avec des accents (>).',mode:'cc',niv:4,met:'44',acc:true,stick:true},
+ {t:'Caisse claire : doubles croches, en alternance D G D G.',mode:'cc',niv:7,met:'44',stick:true},
+ {t:'Les flas et le ra de 3 (petites notes avant la note).',mode:'cc',niv:4,met:'44',rud:['fla','ra3'],stick:true},
+ {t:'Phrasés : coups doubles (D D G G) et moulins (D G D D – G D G G).',mode:'cc',niv:7,met:'44',phr:'mix',stick:true,acc:true},
+ {t:'Le ra de 4 et le ra de 5.',mode:'cc',niv:4,met:'44',rud:['ra4','ra5'],stick:true},
+ {t:'Tous les ras (3, 4, 5, 7, 9) et les flas, avec des accents.',mode:'cc',niv:5,met:'44',rud:['fla','ra3','ra4','ra5','ra7','ra9'],acc:true,stick:true},
+ {t:'Caisse claire et grosse caisse : noires et croches.',mode:'ccgc',niv:4,met:'44'},
+ {t:'Rythme rock : charley en croches, caisse claire sur 2 et 4.',mode:'groove',style:'rock',niv:4,met:'44'},
+ {t:'Rock avec des breaks aux toms et un crash en début de phrase.',mode:'fill',style:'rock',niv:4,met:'44'},
+ {t:'Triolets : le shuffle.',mode:'groove',style:'shuffle',niv:6,met:'44'},
+ {t:'Funk : charley en doubles croches, grosse caisse syncopée.',mode:'groove',style:'funk',niv:7,met:'44'},
+ {t:'Disco (charley ouvert sur le contretemps) et reggae (one drop).',mode:'groove',style:['disco','reggae'],niv:4,met:'44'},
+ {t:'Jazz : ride et charley au pied sur 2 et 4.',mode:'groove',style:'jazz',niv:6,met:'44'},
+ {t:'Mesures à 3/4 et à 6/8, avec des breaks.',mode:'fill',style:'rock',niv:4,met:['34','68']}];
+const DR_RUD=[['none','Aucun'],['fla','Flas'],['fla3','Flas et ra de 3'],['ra','Ra de 3, 4 et 5'],['all','Tous les flas et les ras (3, 4, 5, 7, 9)']];
+const RUD_SET={none:[],fla:['fla'],fla3:['fla','ra3'],ra:['ra3','ra4','ra5'],all:['fla','ra3','ra4','ra5','ra7','ra9']};
+const DR_PHR=[['alt','Alternance (D G D G)'],['dbl','Coups doubles (D D G G)'],['moulin','Moulins (D G D D – G D G G)'],['mix','Mélangés']];
+const GRACES={fla:1,ra3:2,ra4:3,ra5:4,ra7:6,ra9:8};
+let DRCUR=null;
+function drumCfg(){const pick=x=>Array.isArray(x)?rnd(x):x,lv=val('gDrLvl')||'1';
+  if(lv!=='perso'){const L=DR_LEVELS[(+lv||1)-1]||DR_LEVELS[0];return {mode:L.mode,style:pick(L.style||'rock'),niv:L.niv,met:pick(L.met),acc:!!L.acc,stick:!!L.stick,rud:L.rud||[],phr:L.phr||'alt',att:'var',lvl:L};}
+  const mode=val('gDrMode')||'cc',cc=mode==='cc'||mode==='ccgc';
+  return {mode,style:val('gStyle')||'rock',niv:+val('gNiv')||3,met:val('gMet')||'44',att:val('gAtt'),acc:val('gDrAcc')==='acc',stick:cc&&val('gStick')==='show',rud:mode==='cc'?RUD_SET[val('gRud')||'none']:[],phr:mode==='cc'?val('gPhrD')||'alt':'alt'};}
 const DR_STYLES=[['rock','Rock / pop'],['funk','Funk'],['disco','Disco'],['reggae','Reggae (one drop)'],['shuffle','Shuffle'],['jazz','Jazz (ride)']];
 const DR_FILES=['grosse-caisse','caisse-claire','cercle','charley-ferme','charley-ouvert','charley-pied','ride','crash','tom-aigu','tom-basse'];
 const DBUF={};let DLOAD=null,HHO=null;
@@ -920,12 +953,17 @@ function drumBar(o,b,st){
   const add=(t,k,a)=>{t=Math.round(t*12)/12;if(t>BQ-1e-6)return;let e=ev.find(x=>Math.abs(x.t-t)<1e-6);if(!e){e={t,h:[],a:false};ev.push(e);}if(!e.h.includes(k))e.h.push(k);if(a)e.a=true;};
   const PL=4,pIdx=b%PL;
   if(o.mode==='cc'||o.mode==='ccgc'){
-    const r=barRyt(o.niv,BQ,o.att);let t=0,last=null;
+    let r=barRyt(o.niv,BQ,o.att);let t=0,last=null;
+    if(o.mode==='cc'&&o.phr!=='alt'&&!MET.comp){r=[];for(let k=0;k<nb;k++)r.push(...rnd([[.25,.25,.25,.25],[.25,.25,.25,.25],[.25,.25,.25,.25],[.5,.5],[1]]));}
     r.forEach(x=>{if(typeof x==='object'){if(last)last.d+=x.tie;t+=x.tie;return;}const d=Math.abs(x);if(x>0){last={t,d};
         let k='cc';if(o.mode==='ccgc'){const onBeat=Math.abs(t/BL-Math.round(t/BL))<1e-6,bt=Math.round(t/BL);
           k=onBeat?(bt===0?'gc':(nb===4&&bt%2===1)||(nb===3&&bt>0)||(nb===2&&bt===1)?'cc':(Math.random()<.5?'gc':'cc')):(Math.random()<.4?'gc':'cc');}
-        add(t,k,o.acc&&Math.random()<(Math.abs(t%BL)<1e-6?.45:.2));}else last=null;t+=d;});
-    return ev.sort((a,b)=>a.t-b.t);
+        add(t,k,o.acc&&o.phr==='alt'&&Math.random()<(Math.abs(t%BL)<1e-6?.45:.2));}else last=null;t+=d;});
+    ev.sort((a,b)=>a.t-b.t);
+    // flas et ras : seulement sur une caisse claire précédée d'un peu de place
+    if(o.rud&&o.rud.length)ev.forEach((e,k)=>{const gap=k?e.t-ev[k-1].t:(st.lastGap!==undefined?st.lastGap:1);if(!e.h.includes('cc')||gap<.5-1e-6||Math.random()>=.4)return;const ok=o.rud.filter(x=>GRACES[x]<=2||GRACES[x]>4||gap>=1-1e-6);if(ok.length)e.orn=rnd(ok);});
+    st.lastGap=ev.length?BQ-ev[ev.length-1].t:BQ;
+    return ev;
   }
   // rythmes complets
   let g=dGrid(o.niv);const sty=o.style;
@@ -967,10 +1005,15 @@ function makeDrumScore(o){
   const more=()=>{const ev=drumBar(o,b,st),BQ=MET.barQ;
     const T=ev.map(e=>e.t);if(!T.length||T[0]>1e-6)T.unshift(0);
     T.forEach((t,k)=>{const nx=k+1<T.length?T[k+1]:BQ,e=ev.find(x=>Math.abs(x.t-t)<1e-6),d=nx-t;
-      out.push({i:out.length,bar:b,beat:t,d,d12:Math.round(d*12),rest:!e,heads:e?e.h.slice():[],a:e?e.a:false,key:[ '',0,0,0,false]});});
+      out.push({i:out.length,bar:b,beat:t,d,d12:Math.round(d*12),rest:!e,heads:e?e.h.slice():[],a:e?e.a:false,orn:e&&e.orn,key:[ '',0,0,0,false]});});
     // baguettes : main droite et main gauche en alternance ; on repart de la droite après un silence, sur le temps
     if(o.stick)out.filter(n=>n.bar===b).forEach(n=>{const hand=!n.rest&&n.heads.some(k=>DR[k].v==='h');if(!hand){st.rest=true;return;}
       const onBeat=Math.abs(n.beat%(MET.comp?1.5:1))<1e-6;st.h=!st.h||(st.rest&&onBeat)?'D':st.h==='D'?'G':'D';n.stick=st.h;st.rest=false;});
+    // phrasés : sur un temps de quatre doubles croches, coups doubles ou moulins
+    if(o.mode==='cc'&&o.phr!=='alt'){const bars=out.filter(n=>n.bar===b&&!n.rest);
+      for(let k=0;k<MET.barQ;k++){const q=bars.filter(n=>n.beat>=k-1e-6&&n.beat<k+1-1e-6);if(q.length!==4||!q.every(n=>n.d12===3))continue;
+        const kind=o.phr==='mix'?rnd(['dbl','moulin']):o.phr;st.pb=(st.pb||0)+1;
+        const pat=kind==='dbl'?'DDGG':st.pb%2?'DGDD':'GDGG';q.forEach((n,j)=>{n.stick=pat[j];if(kind==='moulin'&&o.acc)n.a=j===0;});}}
     b++;};
   const get=i=>{while(out.length<=i)more();return out[i];};
   return rng?i=>withRng(rng,()=>get(i)):get;
@@ -982,7 +1025,7 @@ function drumVoice(slices,v,BQ){ // notes et silences d'une voix dans une mesure
   for(let b=0;b<BQ-1e-6;b+=BL){const ins=on.filter(n=>n.beat>=b-1e-6&&n.beat<b+BL-1e-6);
     if(!ins.length){res.push({rest:true,t:b,d:BL});continue;}
     if(ins[0].beat>b+1e-6)res.push({rest:true,t:b,d:ins[0].beat-b});
-    ins.forEach((n,k)=>{const nx=k+1<ins.length?ins[k+1].beat:b+BL;res.push({t:n.beat,d:nx-n.beat,heads:n.heads.filter(x=>DR[x].v===v),a:n.a,stick:n.stick,src:n});});}
+    ins.forEach((n,k)=>{const nx=k+1<ins.length?ins[k+1].beat:b+BL;res.push({t:n.beat,d:nx-n.beat,heads:n.heads.filter(x=>DR[x].v===v),a:n.a,stick:n.stick,orn:v==='h'&&n.orn,src:n});});}
   // deux temps vides de suite au début ou à la fin d'une mesure à 4 temps : une demi-pause
   for(let k=0;k<res.length-1;k++){const A=res[k],B=res[k+1];if(A.rest&&B.rest&&!MET.comp&&Math.abs(A.d-1)<1e-6&&Math.abs(B.d-1)<1e-6&&(A.t===0||A.t===2)&&BQ===4){A.d=2;res.splice(k+1,1);}}
   return res;
@@ -1023,6 +1066,12 @@ function drawDrums(get,curIdx,o){
         const G={x,sx,y0,yEnd,col,d12,a:N.a,stick:N.stick,ys};
         if(N.d<4){if((d12<12&&d12!==8)||(MET.comp&&d12<18&&d12!==12)){const gk=Math.floor(N.t/BL+1e-6);(groups[gk]=groups[gk]||{ns:[],rests:[]}).ns.push(G);}
           else{o2.push(`<line x1="${sx}" y1="${y0}" x2="${sx}" y2="${yEnd}" stroke="${col}" stroke-width="1.5"/>`);G.top=yEnd;if(d12===8){const gk=Math.floor(N.t/BL+1e-6);const Gq=(groups[gk]=groups[gk]||{ns:[],rests:[]});Gq.trip=true;Gq.rests.push(x);}}}
+        if(N.orn){const g=GRACES[N.orn],yc=yP(DR.cc.p);
+          if(g<=4){const xs=[];for(let j=0;j<g;j++){const gx=x-12-(g-1-j)*6;xs.push(gx);o2.push(`<ellipse cx="${gx}" cy="${yc}" rx="3.9" ry="2.8" transform="rotate(-18 ${gx} ${yc})" fill="${col}"/><line x1="${gx+3.6}" y1="${yc}" x2="${gx+3.6}" y2="${yc-20}" stroke="${col}" stroke-width="1"/>`);}
+            if(g===1)o2.push(`<line x1="${xs[0]-1}" y1="${yc-8}" x2="${xs[0]+8}" y2="${yc-17}" stroke="${col}" stroke-width="1.1"/><path d="M${xs[0]-1} ${yc+5} Q ${(xs[0]+x)/2} ${yc+11} ${x-4} ${yc+5}" fill="none" stroke="${col}" stroke-width="1"/>`);
+            else{o2.push(`<line x1="${xs[0]+3.6}" y1="${yc-20}" x2="${xs[g-1]+3.6}" y2="${yc-20}" stroke="${col}" stroke-width="2.4"/><line x1="${xs[0]+3.6}" y1="${yc-16}" x2="${xs[g-1]+3.6}" y2="${yc-16}" stroke="${col}" stroke-width="2.4"/>`);}}
+          else{for(let j=0;j<3;j++)o2.push(`<line x1="${x+2}" y1="${yc-12-j*5}" x2="${x+10}" y2="${yc-15-j*5}" stroke="${col}" stroke-width="2"/>`);
+            o2.push(`<text x="${x+15}" y="${yc-28}" font-size="11" font-weight="700" font-style="italic" font-family="Georgia,serif" fill="${col}">${g+1}</text>`);}}
         if(up&&(N.a||N.stick))(o2.marks=o2.marks||[]).push(G);});
       Object.values(groups).forEach(Gr=>{const ns=Gr.ns;
         if(ns.length){const end=up?Math.min(...ns.map(n=>n.yEnd)):Math.max(...ns.map(n=>n.yEnd));
@@ -1057,15 +1106,17 @@ function drumLegend(){
 }
 function drumBW(get){let mn=1;for(let j=0;;j++){const n=get(j);if(n.bar>=24)break;if(!n.rest&&n.d>0)mn=Math.min(mn,n.d);}return Math.max(170,30+MET.barQ/Math.max(mn,.25)*24);}
 function makeDrumGame(){
+  const o=DRCUR=drumCfg();
   applyMeter();
-  const o={mode:val('gDrMode')||'cc',style:val('gStyle')||'rock',niv:+val('gNiv')||3,att:val('gAtt'),acc:val('gDrAcc')==='acc',stick:val('gStick')==='show'};
-  if(o.mode==='cc'||o.mode==='ccgc'){}else o.stick=false;
+  if(!(o.mode==='cc'||o.mode==='ccgc'))o.stick=false;
   const get=makeDrumScore(o);o.BW=drumBW(get);
   const draw=i=>{$('gStaff').innerHTML=drawDrums(get,i,o);};
   $('keyInfo').innerHTML='Batterie · mesure '+MET.num+'/'+MET.den;
   return {title:'',items:get,first:()=>get(0),prepare:()=>draw(0),countIn:()=>{},
     show:n=>{draw(n.i);$('gLab').textContent='Mesure';$('gNow').className='now cur';$('gNow').textContent=n.bar+1;},
-    play:(n,t)=>{if(n.rest||!$('gSnd').checked)return;n.heads.forEach(k=>drumHit(k,t,(n.a?1:.68)*(k==='hhp'?.7:k==='hh'||k==='ride'?.75:1)));}};
+    play:(n,t)=>{if(n.rest||!$('gSnd').checked)return;
+      if(n.orn){const g=GRACES[n.orn],sp=n.orn==='fla'?.028:.042;for(let j=0;j<g;j++)drumHit('cc',t-(g-j)*sp,.28+.3*j/g);}
+      n.heads.forEach(k=>drumHit(k,t,(n.a?1:.68)*(k==='hhp'?.7:k==='hh'||k==='ride'?.75:1)));}};
 }
 
 // ===================== Lien de partage =====================
